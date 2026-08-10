@@ -1,0 +1,26 @@
+# ~/.zshrc.local — personal overrides sourced after grml's main ~/.zshrc
+# See ~/.zshrc line 3607: zrclocal → xsource "${ZDOTDIR:-${HOME}}/.zshrc.local"
+
+# ── History: deduplicate ───────────────────────────────────────────────
+# Only keep the latest occurrence of each command
+setopt hist_ignore_all_dups      # remove ALL older dupes when a command is re-run
+setopt hist_expire_dups_first    # expire dupes first when HISTSIZE is reached
+setopt hist_save_no_dups         # don't write dupes to HISTFILE
+setopt hist_reduce_blanks        # collapse extra whitespace
+
+# ── History: join multi-line commands into one-liners ──────────────────
+# Backslash-continuation (echo hello \) produces literal newlines in
+# history, which breaks fc -l and Ctrl-R searching.  This hook detects
+# embedded newlines, joins continuation lines, and re-saves as a single
+# line so history search stays sane.
+function zshaddhistory() {
+    if [[ "$1" == *$'\n'* ]]; then
+        local cmd="${1//\\\\$'\n'/}"    # join backslash+newline continuations
+        cmd="${cmd//$'\n'/; }"          # remaining newlines → semicolons
+        cmd="${cmd//   / }"            # collapse triple spaces
+        cmd="${cmd//  / }"             # collapse double spaces
+        print -sr -- "$cmd"             # add cleaned line to history
+        return 1                        # suppress the default multi-line entry
+    fi
+    return 0  # single-line commands: normal handling
+}
