@@ -24,3 +24,5 @@ function zshaddhistory() {
     fi
     return 0  # single-line commands: normal handling
 }
+
+# added just for testing purpose
