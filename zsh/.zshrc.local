@@ -15,14 +15,13 @@ setopt hist_reduce_blanks        # collapse extra whitespace
 # line so history search stays sane.
 function zshaddhistory() {
     if [[ "$1" == *$'\n'* ]]; then
-        local cmd="${1//\\\\$'\n'/}"    # join backslash+newline continuations
-        cmd="${cmd//$'\n'/; }"          # remaining newlines → semicolons
-        cmd="${cmd//   / }"            # collapse triple spaces
-        cmd="${cmd//  / }"             # collapse double spaces
-        print -sr -- "$cmd"             # add cleaned line to history
-        return 1                        # suppress the default multi-line entry
+        local cmd="${1%%$'\n'}"          # strip trailing newline
+        cmd="${cmd//\\$'\n'/}"           # join backslash+newline continuations
+        cmd="${cmd//$'\n'/; }"           # remaining newlines → semicolons
+        cmd="${cmd//   / }"              # collapse triple spaces
+        cmd="${cmd//  / }"               # collapse double spaces
+        print -sr -- "$cmd"              # add cleaned line to history
+        return 1                         # suppress the default multi-line entry
     fi
     return 0  # single-line commands: normal handling
 }
-
-# added just for testing purpose
